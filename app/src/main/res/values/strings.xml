@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NghiaBoard</string>
+    <string name="ime_name">NghiaBoard</string>
+    <string name="subtype_vi">Tiếng Việt (Telex)</string>
+</resources>

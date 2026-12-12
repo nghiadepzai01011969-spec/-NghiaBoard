@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kb_background">#12151C</color>
+    <color name="kb_surface">#1A1F2B</color>
+    <color name="kb_key_normal">#252C3D</color>
+    <color name="kb_key_normal_pressed">#4A6CF7</color>
+    <color name="kb_key_special">#1E2433</color>
+    <color name="kb_key_special_pressed">#3A4560</color>
+    <color name="kb_key_accent">#4A6CF7</color>
+    <color name="kb_key_accent_pressed">#6B87FF</color>
+    <color name="kb_danger">#E5484D</color>
+    <color name="kb_danger_pressed">#FF6369</color>
+    <color name="kb_pin">#F59E0B</color>
+    <color name="kb_text_primary">#F3F5F9</color>
+    <color name="kb_text_secondary">#9AA4B8</color>
+    <color name="kb_divider">#2B3347</color>
+</resources>

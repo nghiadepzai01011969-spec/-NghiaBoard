@@ -1,0 +1,826 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/outerShell"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/kb_background"
+    android:orientation="horizontal">
+
+    <!-- Left One-Handed Side Rail (shown when keyboard is docked to RIGHT) -->
+    <LinearLayout
+        android:id="@+id/oneHandRailLeft"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.22"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnOneHandExpandL"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_key_special"
+            android:gravity="center"
+            android:text="⤢"
+            android:textColor="@color/kb_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnOneHandSwapL"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_key_special"
+            android:gravity="center"
+            android:text="◀"
+            android:textColor="@color/kb_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Main Keyboard Area -->
+    <LinearLayout
+        android:id="@+id/keyboardRoot"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
+
+        <!-- Top Strip: fixed height 42dp -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginBottom="4dp">
+
+            <!-- 1. Default Quick Toolbar (Gboard-like) -->
+            <LinearLayout
+                android:id="@+id/stripToolbar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnQuickTools"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="0.85"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="⊞"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnQuickCursor"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="0.9"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="|I|"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnQuickClipboard"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1.3"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="Bộ nhớ"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnQuickPaste"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1.15"
+                    android:background="@drawable/bg_key_accent"
+                    android:gravity="center"
+                    android:text="Dán"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnQuickUndo"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="0.85"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="↩"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnQuickLang"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="0.8"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="VI"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnQuickHide"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="0.75"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="⌄"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 2. Suggestion / Composing / Quick Punctuation Strip -->
+            <LinearLayout
+                android:id="@+id/stripSuggestions"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnBackToToolbar"
+                    android:layout_width="36dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="⊞"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="15sp" />
+
+                <HorizontalScrollView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/suggestionContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Main Keyboard Panel -->
+        <LinearLayout
+            android:id="@+id/panelKeys"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/rowNumbers"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginBottom="4dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/row1"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="5dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/row2"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="5dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/row3"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="5dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/rowBottom"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:orientation="horizontal" />
+        </LinearLayout>
+
+        <!-- Quick Tools Drawer Panel (⊞) -->
+        <LinearLayout
+            android:id="@+id/panelTools"
+            android:layout_width="match_parent"
+            android:layout_height="245dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnToolsBack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="← Phím"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Công cụ nhanh NghiaBoard"
+                    android:textColor="@color/kb_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Row 1 of Tools -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnToolOneHand"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:text="📱\nMột tay"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnToolNumpad"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:text="🔢\nBàn số 4x4"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnToolNumRow"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:text="123\nHàng số"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Row 2 of Tools -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnToolBgTheme"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:text="🖼\nẢnh nền"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnToolLiquidGlass"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:text="💧\nKính lỏng"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnToolSettings"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:text="⚙\nCài đặt"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Numpad 4x4 Panel -->
+        <LinearLayout
+            android:id="@+id/panelNumpad"
+            android:layout_width="match_parent"
+            android:layout_height="245dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- Emoji & Kaomoji Panel -->
+        <LinearLayout
+            android:id="@+id/panelEmoji"
+            android:layout_width="match_parent"
+            android:layout_height="245dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/emojiTabs"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginBottom="4dp"
+                android:orientation="horizontal" />
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:id="@+id/emojiGridContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnEmojiBack"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1.2"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="ABC"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnEmojiSpace"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="3"
+                    android:background="@drawable/bg_key_normal"
+                    android:gravity="center"
+                    android:text="Khoảng trắng"
+                    android:textColor="@color/kb_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnEmojiBackspace"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1.2"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="⌫"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Clipboard & Multi-Part Selector Panel -->
+        <LinearLayout
+            android:id="@+id/panelClipboard"
+            android:layout_width="match_parent"
+            android:layout_height="245dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnClipBack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="← Phím"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnClipHumanToggle"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_accent"
+                    android:gravity="center"
+                    android:text="Gõ người: BẬT"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnClipSpeed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="Tốc: Vừa"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnClipRefresh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="↻ Lấy"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Action bar only shown in Chunk Selection Mode -->
+            <LinearLayout
+                android:id="@+id/chunkActionBar"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnChunkModeToggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="Chia: Đoạn"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnChunkSelectAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="Chọn hết"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/btnChunkPasteSelected"
+                    android:layout_width="0dp"
+                    android:layout_height="30dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_accent"
+                    android:gravity="center"
+                    android:text="Dán đã chọn (0)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:id="@+id/clipboardListContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+        </LinearLayout>
+
+        <!-- Cursor Navigation & Text Edit Panel -->
+        <LinearLayout
+            android:id="@+id/panelCursor"
+            android:layout_width="match_parent"
+            android:layout_height="245dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnCursorBack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="← Phím"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Điều khiển con trỏ &amp; chọn chữ"
+                    android:textColor="@color/kb_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Row 1: Home, Up, End, SelectAll -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="6dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnCurHome"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="⏮ Đầu"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnCurUp"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_normal"
+                    android:gravity="center"
+                    android:text="▲"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnCurEnd"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="Cuối ⏭"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnCurSelectAll"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="Chọn hết"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Row 2: Left, SelectToggle, Right, Copy -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="6dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnCurLeft"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_normal"
+                    android:gravity="center"
+                    android:text="◀"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnCurSelectMode"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="Chọn"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnCurRight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_normal"
+                    android:gravity="center"
+                    android:text="▶"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnCurCopy"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="Sao chép"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Row 3: Cut, Down, Backspace, Paste -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnCurCut"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="Cắt"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnCurDown"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_normal"
+                    android:gravity="center"
+                    android:text="▼"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnCurBackspace"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_special"
+                    android:gravity="center"
+                    android:text="⌫ Xóa"
+                    android:textColor="@color/kb_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnCurPaste"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_key_accent"
+                    android:gravity="center"
+                    android:text="Dán"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Right One-Handed Side Rail (shown when keyboard is docked to LEFT) -->
+    <LinearLayout
+        android:id="@+id/oneHandRailRight"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.22"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnOneHandExpandR"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_key_special"
+            android:gravity="center"
+            android:text="⤢"
+            android:textColor="@color/kb_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnOneHandSwapR"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_key_special"
+            android:gravity="center"
+            android:text="▶"
+            android:textColor="@color/kb_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
