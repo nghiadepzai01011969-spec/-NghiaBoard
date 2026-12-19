@@ -5,19 +5,25 @@ plugins {
 
 android {
     namespace = "com.nghiaboard.ime"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.nghiaboard.ime"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "6.0"
+        versionCode = 7
+        versionName = "7.0"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+        }
+        create("clone") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".v7"
+            versionNameSuffix = "-v7"
+            matchingFallbacks += listOf("debug")
         }
     }
 
@@ -29,9 +35,14 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    testImplementation("junit:junit:4.13.2")
 }

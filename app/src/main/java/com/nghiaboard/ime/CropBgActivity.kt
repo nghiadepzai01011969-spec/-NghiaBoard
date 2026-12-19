@@ -117,6 +117,9 @@ class CropBgActivity : AppCompatActivity() {
                 cropped.recycle()
                 Prefs.setBgDimPercent(this, seekDim.progress)
                 Prefs.setBgKeyAlphaPercent(this, seekKeyAlpha.progress)
+                if (Prefs.getGlassBackdropStyle(this) != 0) {
+                    Prefs.setGlassBackdropStyle(this, 0)
+                }
                 Prefs.setBgEnabled(this, true)
                 Toast.makeText(this, "Đã lưu ảnh nền bàn phím!", Toast.LENGTH_SHORT).show()
                 finish()

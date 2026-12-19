@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">NghiaBoard</string>
     <string name="ime_name">NghiaBoard</string>
-    <string name="subtype_vi">Tiếng Việt (Telex)</string>
+    <string name="subtype_vi">Tiếng Việt (NghiaBoard)</string>
 </resources>
