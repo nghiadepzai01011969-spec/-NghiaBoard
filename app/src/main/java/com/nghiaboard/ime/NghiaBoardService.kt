@@ -23,11 +23,13 @@ import android.text.TextUtils
 import android.util.LruCache
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -227,6 +229,7 @@ class NghiaBoardService : InputMethodService() {
     private var clipImageFilterMode = 0
     private var contactsLoadedOnce = false
     private var lastInternalComposingMs = 0L
+    private var editorHasComposingSpan = false
 
     // Correction & Intelligence state
     private var suggestionStripEnabled = true
@@ -555,15 +558,17 @@ class NghiaBoardService : InputMethodService() {
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         if (typingRunnable != null) return
+        if (candidatesStart >= 0 && candidatesEnd > candidatesStart) {
+            editorHasComposingSpan = true
+            return
+        }
         val elapsed = SystemClock.uptimeMillis() - lastInternalComposingMs
-        if (composing.isNotEmpty() &&
-            elapsed > 140L &&
-            candidatesStart == -1 &&
-            candidatesEnd == -1 &&
-            (newSelStart != oldSelStart || newSelEnd != oldSelEnd)
-        ) {
-            clearComposingBuffers()
-            if (::rootView.isInitialized) updateTopStrip()
+        if (candidatesStart == -1 && candidatesEnd == -1) {
+            editorHasComposingSpan = false
+            if (composing.isNotEmpty() && elapsed > 140L) {
+                clearComposingBuffers()
+                if (::rootView.isInitialized) updateTopStrip()
+            }
         }
     }
 
@@ -3063,10 +3068,10 @@ class NghiaBoardService : InputMethodService() {
         val swipedAccumulator = StringBuilder()
 
         bk.setOnTouchListener { v, event ->
-            when (event.action) {
+            when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     v.isPressed = true
-                    downX = event.x; lastSwipeX = event.x
+                    downX = event.rawX; lastSwipeX = event.rawX
                     isSwipingDelete = false; swipedAccumulator.clear()
                     keyFeedback(); stopSimulatedTyping(); handleBackspace()
                     isDeletingHeld = true
@@ -3075,7 +3080,7 @@ class NghiaBoardService : InputMethodService() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val movedLeft = downX - event.x
+                    val movedLeft = downX - event.rawX
                     if (gestureDeleteEnabled && !isSwipingDelete && movedLeft > swipeThreshold) {
                         isSwipingDelete = true
                         isDeletingHeld = false
@@ -3083,7 +3088,7 @@ class NghiaBoardService : InputMethodService() {
                         commitComposing()
                     }
                     if (isSwipingDelete) {
-                        val deltaLeft = lastSwipeX - event.x
+                        val deltaLeft = lastSwipeX - event.rawX
                         if (deltaLeft >= wordStepPx) {
                             val steps = (deltaLeft / wordStepPx).toInt()
                             repeat(steps) {
@@ -3122,7 +3127,10 @@ class NghiaBoardService : InputMethodService() {
         val deleteLen = before.length - idx
         if (deleteLen <= 0) return ""
         val removed = before.substring(idx)
-        ic.deleteSurroundingText(deleteLen, 0)
+        if (!ic.deleteSurroundingText(deleteLen, 0)) {
+            val cpCount = removed.codePointCount(0, removed.length)
+            repeat(cpCount) { dispatchHardBackspace(ic) }
+        }
         return removed
     }
 
@@ -3168,7 +3176,10 @@ class NghiaBoardService : InputMethodService() {
         showingQuickPunctuation = false
         val ic = currentInputConnection ?: return
 
-        if (text.length == 1) {
+        if (V7InputHelper.shouldBypassComposing(currentInputEditorInfo?.inputType ?: 0)) {
+            clearComposingBuffers()
+            ic.commitText(text, 1)
+        } else if (text.length == 1) {
             val ch = text[0]
             when (activeLang.layout) {
                 KeyboardLayoutType.VI_TELEX, KeyboardLayoutType.ABCD -> {
@@ -3182,6 +3193,7 @@ class NghiaBoardService : InputMethodService() {
                     composing.clear(); composing.append(updated)
                     if (isVi || spellCheckEnabled) {
                         lastInternalComposingMs = SystemClock.uptimeMillis()
+                        editorHasComposingSpan = true
                         ic.setComposingText(composing.toString(), 1)
                     } else {
                         ic.commitText(composing.toString(), 1)
@@ -3192,6 +3204,7 @@ class NghiaBoardService : InputMethodService() {
                     rawComposing.append(ch)
                     composing.append(ch)
                     lastInternalComposingMs = SystemClock.uptimeMillis()
+                    editorHasComposingSpan = true
                     ic.setComposingText(composing.toString(), 1)
                 }
                 else -> {
@@ -3199,6 +3212,7 @@ class NghiaBoardService : InputMethodService() {
                     composing.append(ch)
                     if (spellCheckEnabled) {
                         lastInternalComposingMs = SystemClock.uptimeMillis()
+                        editorHasComposingSpan = true
                         ic.setComposingText(composing.toString(), 1)
                     } else {
                         ic.commitText(ch.toString(), 1)
@@ -3224,6 +3238,7 @@ class NghiaBoardService : InputMethodService() {
         val updated = VietnameseInput.processVni(composing.toString(), digit)
         composing.clear(); composing.append(updated)
         lastInternalComposingMs = SystemClock.uptimeMillis()
+        editorHasComposingSpan = true
         ic.setComposingText(composing.toString(), 1)
         updateTopStrip()
     }
@@ -3240,25 +3255,59 @@ class NghiaBoardService : InputMethodService() {
     private fun handleBackspace() {
         val ic = currentInputConnection ?: return
         if (composing.isNotEmpty()) {
-            composing.deleteCharAt(composing.length - 1)
-            if (rawComposing.isNotEmpty()) rawComposing.deleteCharAt(rawComposing.length - 1)
-            if (composing.isEmpty()) {
-                rawComposing.clear()
-                lastInternalComposingMs = SystemClock.uptimeMillis()
-                ic.setComposingText("", 1)
+            val curComp = composing.toString()
+            val before = try { ic.getTextBeforeCursor(curComp.length, 0)?.toString() } catch (_: Exception) { null }
+            if (editorHasComposingSpan && V7InputHelper.isComposingInSync(curComp, before)) {
+                val shortened = V7InputHelper.dropLastCodePoint(curComp)
+                composing.clear(); composing.append(shortened)
+                if (rawComposing.isNotEmpty()) {
+                    val rawShort = V7InputHelper.dropLastCodePoint(rawComposing.toString())
+                    rawComposing.clear(); rawComposing.append(rawShort)
+                }
+                if (composing.isEmpty()) {
+                    rawComposing.clear()
+                    lastInternalComposingMs = SystemClock.uptimeMillis()
+                    editorHasComposingSpan = false
+                    if (!ic.commitText("", 1)) {
+                        ic.setComposingText("", 1)
+                        ic.finishComposingText()
+                    }
+                } else {
+                    lastInternalComposingMs = SystemClock.uptimeMillis()
+                    ic.setComposingText(composing.toString(), 1)
+                }
+                updateTopStrip()
+                return
+            } else {
                 ic.finishComposingText()
-            } else {
-                lastInternalComposingMs = SystemClock.uptimeMillis()
-                ic.setComposingText(composing.toString(), 1)
+                clearComposingBuffers()
+                updateTopStrip()
             }
-            updateTopStrip()
-        } else {
-            val selected = ic.getSelectedText(0)
-            if (!selected.isNullOrEmpty()) {
-                undoDeletedText = selected.toString()
-                undoPastedCount = 0
-                ic.commitText("", 1)
-            } else {
+        }
+
+        val selected = try { ic.getSelectedText(0) } catch (_: Exception) { null }
+        if (!selected.isNullOrEmpty()) {
+            undoDeletedText = selected.toString()
+            undoPastedCount = 0
+            if (!ic.commitText("", 1)) {
+                dispatchHardBackspace(ic)
+            }
+            return
+        }
+        dispatchHardBackspace(ic)
+    }
+
+    private fun dispatchHardBackspace(ic: InputConnection) {
+        val now = SystemClock.uptimeMillis()
+        val flags = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
+        val downSent = ic.sendKeyEvent(
+            KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, flags)
+        )
+        val upSent = ic.sendKeyEvent(
+            KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, flags)
+        )
+        if (!downSent || !upSent) {
+            if (!ic.deleteSurroundingTextInCodePoints(1, 0)) {
                 ic.deleteSurroundingText(1, 0)
             }
         }
@@ -3267,6 +3316,7 @@ class NghiaBoardService : InputMethodService() {
     private fun clearComposingBuffers() {
         composing.clear()
         rawComposing.clear()
+        editorHasComposingSpan = false
     }
 
     private fun commitComposing() {

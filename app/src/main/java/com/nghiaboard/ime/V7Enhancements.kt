@@ -3,6 +3,7 @@ package com.nghiaboard.ime
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.inputmethod.EditorInfoCompat
 import org.json.JSONArray
@@ -242,5 +243,40 @@ object V7MediaCompat {
     private fun foldVi(s: String): String {
         val norm = Normalizer.normalize(s.trim().lowercase(), Normalizer.Form.NFD)
         return norm.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "").replace('đ', 'd')
+    }
+}
+
+/**
+ * Pure helpers for reliable Backspace & composing synchronization across EditText, WebView,
+ * Jetpack Compose, chat apps, password fields and raw/remote inputs.
+ */
+object V7InputHelper {
+
+    fun shouldBypassComposing(inputType: Int): Boolean {
+        if (inputType == InputType.TYPE_NULL) return true
+        val cls = inputType and InputType.TYPE_MASK_CLASS
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        if (cls == InputType.TYPE_CLASS_TEXT) {
+            if (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            ) {
+                return true
+            }
+        }
+        if (cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
+            return true
+        }
+        return false
+    }
+
+    fun dropLastCodePoint(text: String): String {
+        if (text.isEmpty()) return ""
+        val cut = Character.offsetByCodePoints(text, text.length, -1)
+        return text.substring(0, cut)
+    }
+
+    fun isComposingInSync(composing: String, textBeforeCursor: String?): Boolean {
+        return composing.isNotEmpty() && textBeforeCursor != null && textBeforeCursor.endsWith(composing)
     }
 }

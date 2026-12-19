@@ -158,4 +158,26 @@ class V7UpgradeUnitTest {
         )
         assertEquals("được", autoTypo)
     }
+
+    @Test
+    fun backspaceComposingSyncAndUnicodeDeletionHelpersWork() {
+        // Emoji surrogate pair dropped cleanly as 1 code point (never leaves broken half-surrogate)
+        assertEquals("Ok ", V7InputHelper.dropLastCodePoint("Ok 👍"))
+        assertEquals("việ", V7InputHelper.dropLastCodePoint("việt"))
+        assertEquals("", V7InputHelper.dropLastCodePoint("a"))
+
+        // Composing sync verification catches stale buffers
+        assertTrue(V7InputHelper.isComposingInSync("việt", "xin chào việt"))
+        assertFalse(V7InputHelper.isComposingInSync("việt", "xin chào "))
+        assertFalse(V7InputHelper.isComposingInSync("việt", null))
+
+        // Raw & password input fields bypass composing
+        assertTrue(V7InputHelper.shouldBypassComposing(android.text.InputType.TYPE_NULL))
+        assertTrue(
+            V7InputHelper.shouldBypassComposing(
+                android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            )
+        )
+        assertFalse(V7InputHelper.shouldBypassComposing(android.text.InputType.TYPE_CLASS_TEXT))
+    }
 }

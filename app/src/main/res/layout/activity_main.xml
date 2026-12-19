@@ -61,7 +61,7 @@
             android:paddingEnd="8dp"
             android:paddingTop="3dp"
             android:paddingBottom="3dp"
-            android:text="v7.0"
+            android:text="v7.1"
             android:textColor="@color/kb_text_secondary"
             android:textSize="11sp"
             android:textStyle="bold" />

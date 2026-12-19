@@ -102,6 +102,12 @@ class MainActivity : AppCompatActivity() {
         tvTopTitle = findViewById(R.id.tvTopTitle)
         mainScroll = findViewById(R.id.mainScroll)
         pageContainer = findViewById(R.id.pageContainer)
+        findViewById<TextView>(R.id.tvVersionBadge)?.text = try {
+            val vn = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().substringBefore('-')
+            if (vn.isNotEmpty()) "v$vn" else "v7.1"
+        } catch (_: Exception) {
+            "v7.1"
+        }
 
         btnNavBack.setOnClickListener { navigateTo(Page.HOME) }
 
